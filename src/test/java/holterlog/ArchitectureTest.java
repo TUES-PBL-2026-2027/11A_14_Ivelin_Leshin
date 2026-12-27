@@ -1,0 +1,4 @@
+package holterlog;
+
+class ArchitectureTest {
+}
