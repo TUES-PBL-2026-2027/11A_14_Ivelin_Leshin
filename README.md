@@ -2,9 +2,10 @@
 
 **HolterLog**
 
-Java приложение за анализ на ЕКГ записи (подобни на Холтер): импортира запис от CSV, открива сърдечните удари (R-пикове), смята пулса и маркира ритъмни събития (брадикардия, тахикардия, пауза, неравномерен ритъм). Данните се пазят в PostgreSQL.
+Java приложение за анализ на ЕКГ записи (подобни на Холтер): импортира запис от CSV, открива сърдечните удари (R-пикове), смята пулса и маркира ритъмни събития (брадикардия, тахикардия, пауза, неравномерен ритъм). Приложението се използва през малък REST API. Данните се пазят в PostgreSQL.
 
-> Статус: фаза 1 – идея и дизайн. Пълното описание е в `docs/HolterLog-idea.pdf`.
+> Статус: дизайн и скелет на проекта; логиката и REST API-то още не са реализирани. Описание: `docs/HolterLog-idea.pdf`, модел на данните: `docs/HolterLog-phase2-ER-model.pdf`.
+> Промяна спрямо фаза 1: вместо конзолен интерфейс приложението ще предлага REST API.
 > Учебен проект: не поставя диагнози и не замества лекар. Използват се само публични или анонимни записи.
 
 ## Функционалности
@@ -14,13 +15,22 @@ Java приложение за анализ на ЕКГ записи (подоб
 - **UC4** Отчет за записа
 - *(допълнително)* UC5 сравнение на два детектора
 
+## REST API (планирано)
+| Заявка | Какво прави | UC |
+|---|---|---|
+| `POST /patients` | добавя пациент | UC1 |
+| `POST /patients/{id}/recordings` | импортира запис от CSV | UC1 |
+| `POST /recordings/{id}/analyses` | анализира записа с избран алгоритъм | UC2 |
+| `GET /recordings/{id}/events` | събитията по записа, с филтър по тип | UC3 |
+| `GET /recordings/{id}/report` | отчет за записа | UC4 |
+
 ## Архитектура
 ```
 ui -> service -> repository (интерфейси) <- repository.memory / repository.jdbc (PostgreSQL)
         |    \-> io (SignalReader интерфейс) <- CsvSignalReader
         +-----> domain <---- (domain не зависи от нищо)
 ```
-- `ui` – само вход/изход, без правила и SQL
+- `ui` – REST API: приема HTTP заявки и връща отговори, без правила и SQL
 - `service` – импорт, анализ, отчет
 - `domain` – Patient, Recording, BeatSeries, RhythmEvent, алгоритми (`detect/`) и правила (`rules/`)
 - `repository` – интерфейси за данни + реализации в паметта и PostgreSQL
@@ -40,7 +50,7 @@ ui -> service -> repository (интерфейси) <- repository.memory / reposi
 cp .env.example .env            # фиктивни стойности за локална база
 docker compose up -d            # стартира PostgreSQL и зарежда db/schema.sql
 mvn package                     # билд + unit тестове
-java -jar target/holterlog.jar  # стартиране
+java -jar target/holterlog.jar  # стартира REST API-то (когато бъде реализирано)
 ```
 
 ## Тестове
@@ -49,5 +59,8 @@ mvn test                        # unit тестове (без Docker)
 mvn verify -Pintegration        # тестове за Jdbc… срещу базата от docker-compose
 ```
 
+## CI
+GitHub Actions (`.github/workflows/ci.yml`) билдва проекта и пуска unit тестовете при push и pull request към `main`.
+
 ## Технологии
-Java 21 · Maven · PostgreSQL 16 (Docker) · JDBC · JUnit 5 · ArchUnit
+Java 21 · Maven · REST API · PostgreSQL 16 (Docker) · JDBC · JUnit 5 · ArchUnit · GitHub Actions
