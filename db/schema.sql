@@ -39,7 +39,8 @@ CREATE TABLE recording (
     CONSTRAINT recording_label_unique      UNIQUE (patient_id, label),
     CONSTRAINT recording_rate_range        CHECK (sample_rate_hz BETWEEN 50 AND 2000),
     CONSTRAINT recording_count_positive    CHECK (sample_count > 0),
-    CONSTRAINT recording_max_24h           CHECK (sample_count::BIGINT <= sample_rate_hz::BIGINT * 86400),
+    -- Same limit as Recording.MAX_SAMPLES: what one analysis can hold in a 2 GB Java heap.
+    CONSTRAINT recording_max_samples       CHECK (sample_count <= 30000000),
     CONSTRAINT recording_samples_match     CHECK (octet_length(samples)::BIGINT = 2 * sample_count::BIGINT)
 );
 

@@ -50,7 +50,7 @@ ui -> service -> repository (интерфейси) <- repository.memory / reposi
 cp .env.example .env            # фиктивни стойности за локална база
 docker compose up -d            # стартира PostgreSQL и зарежда db/schema.sql
 mvn package                     # билд + unit тестове
-java -jar target/holterlog.jar  # стартира REST API-то (когато бъде реализирано)
+java -Xmx2g -jar target/holterlog.jar  # стартира REST API-то (когато бъде реализирано); 2 GB heap, вж. Recording.MAX_SAMPLES
 ```
 
 ## Тестове
