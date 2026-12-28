@@ -5,13 +5,13 @@ import holterlog.domain.EventType;
 import holterlog.domain.RhythmEvent;
 import java.util.List;
 
-/** Flags a heart rate above the limit that lasts several beats in a row. */
+/** Flags a heart rate at or above the limit that lasts several beats in a row. */
 public class TachycardiaRule implements RhythmRule {
 
-    private static final double ABOVE_BPM = 100;
+    private static final double AT_LEAST_BPM = 100;
 
     private final SustainedHeartRate finder =
-            new SustainedHeartRate(EventType.TACHYCARDIA, bpm -> bpm > ABOVE_BPM);
+            new SustainedHeartRate(EventType.TACHYCARDIA, bpm -> bpm >= AT_LEAST_BPM);
 
     @Override
     public List<RhythmEvent> evaluate(BeatSeries beats) {

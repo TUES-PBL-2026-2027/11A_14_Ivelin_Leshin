@@ -84,8 +84,8 @@ INSERT INTO detector_type (code, description) VALUES
     ('ADAPTIVE',  'Адаптивен праг (опростен Pan–Tompkins)');
 
 INSERT INTO event_type (code, description) VALUES
-    ('BRADYCARDIA',      'Пулс под 50 удара/мин за поне 5 поредни удара'),
-    ('TACHYCARDIA',      'Пулс над 100 удара/мин за поне 5 поредни удара'),
+    ('BRADYCARDIA',      'Пулс 50 удара/мин или по-нисък за поне 5 поредни удара'),
+    ('TACHYCARDIA',      'Пулс 100 удара/мин или по-висок за поне 5 поредни удара'),
     ('PAUSE',            'RR интервал над 2 секунди'),
     ('IRREGULAR_RHYTHM', 'Рязка промяна на RR интервалите между съседни удари');
 

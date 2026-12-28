@@ -13,12 +13,15 @@ import java.util.Locale;
  */
 public class IrregularRhythmRule implements RhythmRule {
 
-    /** A change from the previous interval larger than this share of it is sharp. */
+    /**
+     * A change between neighbouring intervals larger than this share of the shorter one is sharp.
+     * Using the shorter one makes lengthening and shortening count the same.
+     */
     private static final double SHARP_CHANGE = 0.18;
-    /** How many consecutive intervals are looked at together. */
-    private static final int WINDOW_INTERVALS = 8;
     /** How many sharp changes inside one window make it irregular. */
     private static final int MIN_SHARP_CHANGES = 4;
+    /** How many consecutive intervals are looked at together: twice the sharp changes needed. */
+    private static final int WINDOW_INTERVALS = 2 * MIN_SHARP_CHANGES;
 
     @Override
     public List<RhythmEvent> evaluate(BeatSeries beats) {
@@ -28,7 +31,7 @@ public class IrregularRhythmRule implements RhythmRule {
         // A change is counted at the interval it changes to.
         int[] sharpBefore = new int[rr.size() + 1];
         for (int k = 0; k < rr.size(); k++) {
-            boolean sharp = k > 0 && Math.abs(rr.get(k) - rr.get(k - 1)) > SHARP_CHANGE * rr.get(k - 1);
+            boolean sharp = k > 0 && isSharpChange(rr.get(k - 1), rr.get(k));
             sharpBefore[k + 1] = sharpBefore[k] + (sharp ? 1 : 0);
         }
 
@@ -54,6 +57,10 @@ public class IrregularRhythmRule implements RhythmRule {
             events.add(event(beats, sharpBefore, spanFirst, spanLast));
         }
         return events;
+    }
+
+    private boolean isSharpChange(double previous, double current) {
+        return Math.abs(current - previous) > SHARP_CHANGE * Math.min(previous, current);
     }
 
     /** Sharp changes between neighbouring intervals inside first..last. */
